@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluador de Cornadas - Sistema de Clasificación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-calcular {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .resultado {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .resultado.leve {
+            background: #d4edda;
+            border: 3px solid #28a745;
+        }
+
+        .resultado.moderada {
+            background: #fff3cd;
+            border: 3px solid #ffc107;
+        }
+
+        .resultado.grave {
+            background: #f8d7da;
+            border: 3px solid #dc3545;
+        }
+
+        .resultado.muy-grave {
+            background: #f5c6cb;
+            border: 3px solid #bd2130;
+        }
+
+        .resultado.critica {
+            background: #d6d8db;
+            border: 3px solid #343a40;
+        }
+
+        .resultado h2 {
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .info-box p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .puntuacion-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .caracteristicas {
+            background: #e7f3ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        .ejemplos {
+            background: #fff4e6;
+            padding: 15px;
+            border-left: 4px solid #ff9800;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Evaluador de Cornadas</h1>
+            <p>Sistema de Clasificación y Evaluación de Gravedad</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="tipoLesion">🩺 Tipo de Lesión:</label>
+                    <select id="tipoLesion">
+                        <option value="">-- Seleccione el tipo de lesión --</option>
+                        <option value="1">Abrasión dérmica, contusión 1º-2º grado (VARETAZO 1-2/10)</option>
+                        <option value="2">Piel y subcutáneo respetando aponeurosis, Contusión 3º grado (PUNTAZO 2-3/10)</option>
+                        <option value="3">Aponeurosis y músculo (CORNADA 3-5/10)</option>
+                        <option value="4">Lesión vascular venosa (CORNADA 4-5-6/10)</option>
+                        <option value="5">Lesión venosa + nervio + contusión arterial (CORNADA 5-6-7/10)</option>
+                        <option value="6">Lesión vascular arterial (CORNADA 7-8-9/10)</option>
+                        <option value="7">Fractura (3-5-7/10)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="localizacion">📍 Localización:</label>
+                    <select id="localizacion">
+                        <option value="">-- Seleccione la localización --</option>
+                        <option value="maxilofacial">Maxilofacial y cuello</option>
+                        <option value="columna">Columna vertebral</option>
+                        <option value="axilar">Axilar</option>
+                        <option value="toracica">Torácica</option>
+                        <option value="abdominal">Abdominal</option>
+                        <option value="inguinal">Inguinal</option>
+                        <option value="ext_superiores">Extremidades superiores</option>
+                        <option value="ext_inferiores">Extremidades inferiores</option>
+                        <option value="perianal">Perianal</option>
+                        <option value="otras">Otras</option>
+                    </select>
+                </div>
+
+                <button class="btn-calcular" onclick="calcularGravedad()">🔍 Calcular Gravedad y Pronóstico</button>
+            </div>
+
+            <div id="resultado" class="resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de puntuaciones por localización y tipo de lesión
+        const puntuaciones = {
+            '1': { // Abrasión dérmica
+                'maxilofacial': 4, 'columna': 2, 'axilar': 3, 'toracica': 3,
+                'abdominal': 3, 'inguinal': 3, 'ext_superiores': 2, 'ext_inferiores': 1,
+                'perianal': 2, 'otras': 2
+            },
+            '2': { // Piel y subcutáneo (PUNTAZO)
+                'maxilofacial': 5, 'columna': 4, 'axilar': 4, 'toracica': 4,
+                'abdominal': 4, 'inguinal': 4, 'ext_superiores': 3, 'ext_inferiores': 2,
+                'perianal': 4, 'otras': 3
+            },
+            '3': { // Aponeurosis y músculo (CORNADA)
+                'maxilofacial': 6, 'columna': 5, 'axilar': 5, 'toracica': 5,
+                'abdominal': 5, 'inguinal': 5, 'ext_superiores': 4, 'ext_inferiores': 3,
+                'perianal': 6, 'otras': 4
+            },
+            '4': { // Lesión vascular venosa (CORNADA)
+                'maxilofacial': 8, 'columna': 5, 'axilar': 7, 'toracica': 7,
+                'abdominal': 7, 'inguinal': 7, 'ext_superiores': 6, 'ext_inferiores': 5,
+                'perianal': 7, 'otras': 5
+            },
+            '5': { // Lesión venosa + nervio + contusión arterial (CORNADA)
+                'maxilofacial': 9, 'columna': 9, 'axilar': 8, 'toracica': 8,
+                'abdominal': 8, 'inguinal': 8, 'ext_superiores': 7, 'ext_inferiores': 6,
+                'perianal': 8, 'otras': 6
+            },
+            '6': { // Lesión vascular arterial (CORNADA)
+                'maxilofacial': 10, 'columna': 10, 'axilar': 9, 'toracica': 9,
+                'abdominal': 9, 'inguinal': 9, 'ext_superiores': 8, 'ext_inferiores': 7,
+                'perianal': 9, 'otras': 7
+            },
+            '7': { // Fractura
+                'maxilofacial': 7, 'columna': 8, 'axilar': 5, 'toracica': 6,
+                'abdominal': 6, 'inguinal': 6, 'ext_superiores': 7, 'ext_inferiores': 7,
+                'perianal': 7, 'otras': 5
+            }
+        };
+
+        // Información detallada por grado de gravedad
+        const informacionGravedad = {
+            'leve': {
+                nombre: '🟢 LEVE',
+                puntos: '0-2 puntos',
+                definicion: 'Lesiones superficiales, sin afectación de planos profundos ni estructuras vitales. No hay hemorragia significativa, ni compromiso de órganos, nervios o vasos mayores. Se manejan de forma ambulatoria o con curas ambulatorias.',
+                caracteristicas: '- Contusión o abrasión dérmica <2 cm\n- Hematoma subcutáneo pequeño\n- Sin signos de penetración\n- Estabilidad hemodinámica y neurológica',
+                ejemplos: 'Varetazo superficial, puntazo dérmico, contusión de glúteo o muslo sin rotura aponeurótica',
+                riesgo: 'Nulo. Recuperación rápida (3-7 días)',
+                recuperacion: '3-7 días',
+                clase: 'leve'
+            },
+            'moderada': {
+                nombre: '🟡 MODERADA',
+                puntos: '3-4 puntos',
+                definicion: 'Herida que atraviesa piel y subcutáneo, pudiendo alcanzar aponeurosis o músculo, sin órganos vitales ni sangrado activo mayor. Precisa exploración y sutura en quirófano menor o urgencias.',
+                caracteristicas: '- Herida inciso-contusa <5 cm\n- Sin afectación vascular o nerviosa\n- Hemostasia sencilla\n- Paciente estable, dolor localizado',
+                ejemplos: 'Puntazo muscular en extremidad, cornada abdominal sin penetrar peritoneo, envainada sin cavidad profunda',
+                riesgo: 'Bajo. Recuperación 7-14 días',
+                recuperacion: '7-14 días',
+                clase: 'moderada'
+            },
+            'grave': {
+                nombre: '🟠 GRAVE',
+                puntos: '5-6 puntos',
+                definicion: 'Herida penetrante o profunda con afectación de músculo, aponeurosis o estructuras, o lesión de órgano hueco. Requiere cirugía urgente programada, sin riesgo vital inmediato si se controla.',
+                caracteristicas: '- Trayecto profundo o múltiple\n- Lesión venosa o fascial\n- Hemorragia controlable\n- Posible contaminación bacteriana',
+                ejemplos: 'Cornada femoral sin lesión arterial, cornada abdominal con pequeña perforación intestinal, lesión muscular extensa',
+                riesgo: 'Moderado. Riesgo de sepsis o infección secundaria. Recuperación 3-5 semanas',
+                recuperacion: '3-5 semanas',
+                clase: 'grave'
+            },
+            'muy-grave': {
+                nombre: '🔴 MUY GRAVE',
+                puntos: '7-8 puntos',
+                definicion: 'Lesión con compromiso anatómico mayor: vasos principales, nervios importantes o vísceras, pero paciente potencialmente recuperable con tratamiento activo. Riesgo vital presente o inminente si no se actúa rápido.',
+                caracteristicas: '- Hemorragia significativa\n- Lesión vascular mayor (femoral, axilar, carótida parcial)\n- Lesión visceral (colon, pulmón, hígado)\n- Shock grado I-II\n- Necesidad de cirugía de urgencia y soporte UCI',
+                ejemplos: 'Cornada inguinal con sección parcial femoral, cornada torácica con hematoma, cornada abdominal con perforación de colon',
+                riesgo: 'Alto. Riesgo vital moderado. Recuperación 6-8 semanas',
+                recuperacion: '6-8 semanas',
+                clase: 'muy-grave'
+            },
+            'critica': {
+                nombre: '⚫ CRÍTICA',
+                puntos: '9-10 puntos',
+                definicion: 'Lesión multiorgánica o catastrófica, con riesgo vital inmediato. Puede implicar shock hemorrágico o neurogénico profundo, evisceración masiva o lesión de grandes vasos. Precisa cirugía de control de daños inmediata y soporte vital avanzado.',
+                caracteristicas: '- Lesión arterial mayor (carótida, ilíaca, femoral completa)\n- Lesión cardíaca, pulmonar o medular\n- Hemorragia activa masiva o parada inminente\n- Requiere cirugía simultánea multidisciplinar (vascular, general, torácica)',
+                ejemplos: 'Cornada cervical con sección carotídea, cornada torácica máxima con lesión cardíaca, cornada abdominal con desgarro hepático o ruptura de bazo, cornada medular dorsal con shock neurogénico',
+                riesgo: 'Máximo. Mortalidad potencial 20-50%. Recuperación 8-12 semanas si continúa, frecuentes secuelas permanentes',
+                recuperacion: '8-12 semanas',
+                clase: 'critica'
+            }
+        };
+
+        function calcularGravedad() {
+            const tipoLesion = document.getElementById('tipoLesion').value;
+            const localizacion = document.getElementById('localizacion').value;
+
+            if (!tipoLesion || !localizacion) {
+                alert('⚠️ Por favor, seleccione el tipo de lesión y la localización');
+                return;
+            }
+
+            const puntuacion = puntuaciones[tipoLesion][localizacion];
+            let gravedad;
+
+            if (puntuacion >= 0 && puntuacion <= 2) {
+                gravedad = 'leve';
+            } else if (puntuacion >= 3 && puntuacion <= 4) {
+                gravedad = 'moderada';
+            } else if (puntuacion >= 5 && puntuacion <= 6) {
+                gravedad = 'grave';
+            } else if (puntuacion >= 7 && puntuacion <= 8) {
+                gravedad = 'muy-grave';
+            } else {
+                gravedad = 'critica';
+            }
+
+            mostrarResultado(puntuacion, gravedad, tipoLesion, localizacion);
+        }
+
+        function mostrarResultado(puntuacion, gravedad, tipoLesion, localizacion) {
+            const info = informacionGravedad[gravedad];
+            const resultado = document.getElementById('resultado');
+
+            const nombresTipoLesion = {
+                '1': 'Abrasión dérmica, contusión 1º-2º grado (VARETAZO)',
+                '2': 'Piel y subcutáneo respetando aponeurosis (PUNTAZO)',
+                '3': 'Aponeurosis y músculo (CORNADA)',
+                '4': 'Lesión vascular venosa (CORNADA)',
+                '5': 'Lesión venosa + nervio + contusión arterial (CORNADA)',
+                '6': 'Lesión vascular arterial (CORNADA)',
+                '7': 'Fractura'
+            };
+
+            const nombresLocalizacion = {
+                'maxilofacial': 'Maxilofacial y cuello',
+                'columna': 'Columna vertebral',
+                'axilar': 'Axilar',
+                'toracica': 'Torácica',
+                'abdominal': 'Abdominal',
+                'inguinal': 'Inguinal',
+                'ext_superiores': 'Extremidades superiores',
+                'ext_inferiores': 'Extremidades inferiores',
+                'perianal': 'Perianal',
+                'otras': 'Otras'
+            };
+
+            resultado.className = `resultado ${info.clase}`;
+            resultado.style.display = 'block';
+            resultado.innerHTML = `
+                <h2>${info.nombre}</h2>
+                <div class="puntuacion-badge">Puntuación: ${puntuacion} puntos</div>
+                
+                <div class="info-box">
+                    <h3>📋 Datos de la Evaluación</h3>
+                    <p><strong>Tipo de lesión:</strong> ${nombresTipoLesion[tipoLesion]}</p>
+                    <p><strong>Localización:</strong> ${nombresLocalizacion[localizacion]}</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>🔬 Definición Clínica y Quirúrgica</h3>
+                    <p>${info.definicion}</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>⚕️ Actitud a Seguir</h3>
+                    <div class="caracteristicas">
+                        <strong>Características principales:</strong><br>
+                        ${info.caracteristicas.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>📝 Ejemplos Típicos</h3>
+                    <div class="ejemplos">
+                        ${info.ejemplos}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>⚠️ Riesgo Vital / Funcional</h3>
+                    <p><strong>${info.riesgo}</strong></p>
+                </div>
+
+                <div class="info-box">
+                    <h3>⏱️ Tiempo Estimado de Recuperación</h3>
+                    <p style="font-size: 1.5em; font-weight: 600; color: #667eea;">${info.recuperacion}</p>
+                </div>
+            `;
+
+            resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
